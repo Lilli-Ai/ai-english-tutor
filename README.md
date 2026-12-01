@@ -1,10 +1,10 @@
 # Private AI English Tutor
 
-Self-hosted, private, bilingual AI English tutor — voice-in, voice-out, built on Open WebUI, Whisper, Groq, and Kokoro TTS.
+Self-hosted, private, bilingual AI English tutor: voice-in, voice-out, built on Open WebUI, Whisper, Groq, and Kokoro TTS.
 
 ## Goal
 
-Build my own AI English tutor. The existing apps didn't quite fit what I actually needed: the good ones were either paid subscriptions with limited trials, restricted how much you could practice per day, or simply weren't built for bilingual practice — moving naturally between Russian and English in the same conversation, the way I actually think and speak while I'm still building fluency. What I built instead is free, private, bilingual, and has no usage caps beyond what my own server and API quotas allow.
+Build my own AI English tutor. The existing apps didn't quite fit what I actually needed: the good ones were either paid subscriptions with limited trials, restricted how much you could practice per day, or simply weren't built for bilingual practice, moving naturally between Russian and English in the same conversation, the way I actually think and speak while I'm still building fluency. What I built instead is free, private, bilingual, and has no usage caps beyond what my own server and API quotas allow.
 
 ## Architecture Overview
 
@@ -23,10 +23,10 @@ Self-hosted chat interface (Docker container on my VPS) that ties together the S
 Runs locally inside the Open WebUI container, so nothing is sent to a third-party speech API. Language detection is left on automatic (the language field is simply left blank), so it picks up Russian and English in the same session without me having to switch settings manually.
 
 **LLM: Groq API, Llama 3.1 8B Instant**
-The only component that isn't self-hosted, since running a large model locally isn't realistic on a CPU-only VPS. I switched to the smaller 8B model after running into daily rate limits during heavy testing — it has a much higher daily token quota than the 70B model, and Groq's free tier still covers it comfortably for personal daily practice. Zero Data Retention (both the global toggle and the inference-API-specific one) is enabled in the Groq console, so inputs and outputs aren't logged, not even temporarily.
+The only component that isn't self-hosted, since running a large model locally isn't realistic on a CPU-only VPS. I switched to the smaller 8B model after running into daily rate limits during heavy testing: it has a much higher daily token quota than the 70B model, and Groq's free tier still covers it comfortably for personal daily practice. Zero Data Retention (both the global toggle and the inference-API-specific one) is enabled in the Groq console, so inputs and outputs aren't logged, not even temporarily.
 
 **Text-to-Speech: kokoro-fastapi (self-hosted)**
-A separate Docker container (`ghcr.io/remsky/kokoro-fastapi-cpu`) running the Kokoro TTS model, exposed as an OpenAI-compatible endpoint that Open WebUI talks to over the internal Docker network. Speech synthesis happens entirely on my own server. Since kokoro-fastapi's own test interface has no built-in login, I moved it behind its own subdomain, kokoro.lilia.am, with HTTPS and Basic Auth at the Nginx level — closing off what had briefly been an open, unauthenticated endpoint.
+A separate Docker container (`ghcr.io/remsky/kokoro-fastapi-cpu`) running the Kokoro TTS model, exposed as an OpenAI-compatible endpoint that Open WebUI talks to over the internal Docker network. Speech synthesis happens entirely on my own server. Since kokoro-fastapi's own test interface has no built-in login, I moved it behind its own subdomain, kokoro.lilia.am, with HTTPS and Basic Auth at the Nginx level, closing off what had briefly been an open, unauthenticated endpoint.
 
 **The coach persona**
 A custom system prompt defines a bilingual speaking coach: it understands Russian, broken English, or fluent English in any mix, responds in kind, offers a more natural or advanced way to phrase things when useful, and keeps its own replies short (1 to 3 sentences) to keep the pace of the conversation natural and easy to follow. The coach always replies out loud in English, since that's the language being practiced.
